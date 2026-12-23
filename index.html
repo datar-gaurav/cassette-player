@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Gaurav's Playlist — Retro Cassette YouTube Music Player</title>
+
+  <!-- iOS Home Screen & Standalone Web App Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Gaurav's Tape" />
+  <meta name="theme-color" content="#ebb142" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="appFavicon" rel="icon" type="image/png" href="" />
+
+  <!-- Synchronous 180x180 Custom Cassette Icon & Dynamic Web App Manifest -->
+  <script>
+    (function () {
+      try {
+        const size = 180;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Helper for rounded rectangles
+        function roundRect(x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+
+        // Mustard/amber background
+        ctx.fillStyle = '#ebb142';
+        ctx.fillRect(0, 0, size, size);
+
+        // Dark charcoal cassette shell
+        roundRect(14, 34, 152, 112, 14);
+        ctx.fillStyle = '#25282e';
+        ctx.fill();
+
+        // 4 corner screws
+        ctx.fillStyle = '#555963';
+        [[24, 44], [156, 44], [24, 136], [156, 136]].forEach(([cx, cy]) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Cream label
+        ctx.save();
+        roundRect(24, 44, 132, 70, 8);
+        ctx.fillStyle = '#f8f5ec';
+        ctx.fill();
+        ctx.clip();
+
+        // Burnt orange & teal stripes
+        ctx.fillStyle = '#df5a2b';
+        ctx.fillRect(24, 73, 132, 15);
+        ctx.fillStyle = '#1f8a88';
+        ctx.fillRect(24, 88, 132, 15);
+        ctx.restore();
+
+        // Pill tape window
+        roundRect(47, 72, 86, 30, 15);
+        ctx.fillStyle = '#1b1d21';
+        ctx.fill();
+
+        // Two white reels + orange-red dots + dark hubs
+        [65, 115].forEach((rx) => {
+          ctx.beginPath();
+          ctx.arc(rx, 87, 12.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#f8f5ec';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(rx, 78, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#df5a2b';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(rx, 87, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#18191c';
+          ctx.fill();
+        });
+
+        // Bottom trapezoid + two holes
+        ctx.beginPath();
+        ctx.moveTo(56, 122);
+        ctx.lineTo(124, 122);
+        ctx.lineTo(132, 146);
+        ctx.lineTo(48, 146);
+        ctx.closePath();
+        ctx.fillStyle = '#b7bcc2';
+        ctx.fill();
+
+        ctx.fillStyle = '#18191c';
+        [70, 110].forEach((hx) => {
+          ctx.beginPath();
+          ctx.arc(hx, 135, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const iconDataUrl = canvas.toDataURL('image/png');
+        const touchIcon = document.getElementById('appleTouchIcon');
+        const favicon = document.getElementById('appFavicon');
+        if (touchIcon) touchIcon.href = iconDataUrl;
+        if (favicon) favicon.href = iconDataUrl;
+
+        // Dynamic Web App Manifest blob
+        const manifest = {
+          name: "Gaurav's Playlist — Retro Cassette Player",
+          short_name: "Gaurav's Tape",
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#ebb142',
+          theme_color: '#ebb142',
+          icons: [
+            { src: iconDataUrl, sizes: '180x180', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(blob);
+        document.head.appendChild(manifestLink);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Patrick Hand (handwritten label), Inter (UI), JetBrains Mono (LCD readout) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-amber: #ebb142;
+      --shell-dark: #25282e;
+      --cream: #f8f5ec;
+      --orange: #df5a2b;
+      --teal: #1f8a88;
+      --lcd-bg: #121518;
+      --lcd-green: #7ef29d;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    body {
+      background-color: var(--bg-amber);
+      background-image: radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.2), transparent 65%);
+      font-family: 'Inter', sans-serif;
+      color: #1f2227;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: max(1rem, env(safe-area-inset-top));
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+      padding-left: max(1rem, env(safe-area-inset-left));
+      padding-right: max(1rem, env(safe-area-inset-right));
+    }
+
+    button, input[type="range"] {
+      touch-action: manipulation;
+    }
+
+    .tactile-btn,
+    .tactile-btn-primary,
+    .tactile-btn-teal {
+      min-width: 44px;
+      min-height: 44px;
+    }
+
+    /* Handwritten Cassette Label Input */
+    .cassette-title-input {
+      font-family: 'Patrick Hand', cursive;
+      background: transparent;
+      border: none;
+      outline: none;
+      text-align: center;
+      color: #18191c;
+      width: 100%;
+      height: 100%;
+      font-size: 46px;
+      line-height: 1.05;
+      letter-spacing: 0.5px;
+      cursor: text;
+      border-radius: 10px;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cassette-title-input:hover {
+      background-color: rgba(35, 37, 42, 0.05);
+    }
+
+    .cassette-title-input:focus {
+      background-color: rgba(240, 179, 66, 0.2);
+      box-shadow: 0 0 0 2px rgba(226, 84, 45, 0.5);
+    }
+
+    /* Live Song Name Below Handwritten Title */
+    .cassette-song-wrap {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .cassette-song-wrap.is-scrolling {
+      justify-content: flex-start;
+      mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+    }
+
+    .cassette-song-text {
+      font-family: 'Patrick Hand', cursive;
+      font-size: 24px;
+      line-height: 1.1;
+      letter-spacing: 0.4px;
+      color: #4a4e57;
+      display: inline-block;
+      padding: 0 6px;
+    }
+
+    .cassette-song-text .song-note {
+      color: #E2542D;
+      margin-right: 4px;
+    }
+
+    .cassette-song-wrap.is-scrolling .cassette-song-text {
+      padding-left: 16px;
+      animation: cassetteMarquee var(--marquee-duration, 10s) linear infinite alternate;
+    }
+
+    @keyframes cassetteMarquee {
+      0%, 15% {
+        transform: translateX(0);
+      }
+      85%, 100% {
+        transform: translateX(var(--marquee-offset, -40px));
+      }
+    }
+
+    /* Cassette Reel Spin Animations */
+    @keyframes spinReel {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .reel-spin {
+      animation: spinReel 3.2s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .reel-spin.is-playing {
+      animation-play-state: running;
+    }
+
+    /* Fast-spin burst when skipping tracks */
+    .reel-spin.fast-spin {
+      animation-duration: 0.32s !important;
+      animation-play-state: running !important;
+    }
+
+    /* Exact SVG center origins for left and right reels */
+    #leftReel {
+      transform-origin: 192px 201px;
+    }
+
+    #rightReel {
+      transform-origin: 408px 201px;
+    }
+
+    /* Smooth brown tape spool radius transition */
+    #leftTapeRoll,
+    #rightTapeRoll {
+      transition: r 0.4s linear;
+    }
+
+    /* Retro Deck & Tactile Buttons */
+    .deck-panel {
+      background: linear-gradient(180deg, #2d3036 0%, #202227 100%);
+      box-shadow:
+        0 18px 38px -10px rgba(24, 25, 28, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .lcd-screen {
+      background: linear-gradient(180deg, #0e1215 0%, #161c20 100%);
+      font-family: 'JetBrains Mono', monospace;
+      box-shadow:
+        inset 0 3px 8px rgba(0, 0, 0, 0.78),
+        0 1px 0 rgba(255, 255, 255, 0.08);
+      border: 1px solid #090b0d;
+    }
+
+    .tactile-btn {
+      background: linear-gradient(180deg, #3c4048 0%, #2b2e34 100%);
+      box-shadow:
+        0 4px 0 #15171a,
+        0 6px 12px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+    }
+
+    .tactile-btn:hover {
+      background: linear-gradient(180deg, #474c56 0%, #32363d 100%);
+    }
+
+    .tactile-btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #15171a,
+        0 2px 5px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .tactile-btn-primary {
+      background: linear-gradient(180deg, #ec643c 0%, #ce461f 100%);
+      box-shadow:
+        0 4px 0 #8b2b10,
+        0 6px 14px rgba(226, 84, 45, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .tactile-btn-primary:hover {
+      background: linear-gradient(180deg, #f37048 0%, #db4f27 100%);
+    }
+
+    .tactile-btn-primary:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #8b2b10,
+        0 2px 6px rgba(226, 84, 45, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .tactile-btn-teal {
+      background: linear-gradient(180deg, #1ea1a1 0%, #147777 100%);
+      box-shadow:
+        0 4px 0 #0c4b4b,
+        0 6px 12px rgba(23, 139, 139, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .tactile-btn-teal:hover {
+      background: linear-gradient(180deg, #23b2b2 0%, #178787 100%);
+    }
+
+    .tactile-btn-teal:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #0c4b4b,
+        0 2px 5px rgba(23, 139, 139, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"].retro-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].retro-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #141619;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+
+    input[type="range"].retro-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FAF8F0;
+      border: 2px solid #E2542D;
+      margin-top: -5px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"].retro-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Deck Monitor: NEVER display:none or 0x0 so YouTube playback stays reliable */
+    .deck-monitor-wrap {
+      transition: all 0.3s ease;
+      overflow: hidden;
+    }
+
+    .deck-monitor-wrap.is-mini {
+      width: 280px;
+      height: 158px;
+    }
+
+    .deck-monitor-wrap.is-large {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      height: auto;
+    }
+
+    .cassette-shadow {
+      filter: drop-shadow(0 20px 26px rgba(35, 37, 42, 0.34));
+    }
+
+    /* Subtle custom scrollbar for tracklist */
+    .tracklist-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .tracklist-scroll::-webkit-scrollbar-track {
+      background: #14171a;
+      border-radius: 999px;
+    }
+    .tracklist-scroll::-webkit-scrollbar-thumb {
+      background: #3d424b;
+      border-radius: 999px;
+    }
+
+    /* ===== Layouts, background picker, magnetic tape ===== */
+    .tape-move { fill: none; animation: tapeRun .6s linear infinite; animation-play-state: paused; }
+    .tape-spin { fill: none; animation: tapeRun 1.6s linear infinite; animation-play-state: paused; }
+    @keyframes tapeRun { to { stroke-dashoffset: -60; } }
+    body.tape-playing .tape-move, body.tape-playing .tape-spin, body.tape-playing .photo-reel { animation-play-state: running; }
+    body.tape-fast .tape-move, body.tape-fast .tape-spin { animation-duration: .12s; animation-play-state: running; }
+    .photo-cassette { display: none; position: relative; width: 100%; aspect-ratio: 2106 / 1380; container-type: inline-size; }
+    .photo-cassette > img.base, .photo-cassette > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .photo-cassette > svg { pointer-events: none; }
+    .photo-reel { position: absolute; aspect-ratio: 1; animation: spinReel 3.2s linear infinite; animation-play-state: paused; }
+    body.tape-fast .photo-reel { animation-duration: .32s; animation-play-state: running; }
+    .photo-label { z-index: 2; position: absolute; left: 9%; right: 9%; top: 10%; height: 28%; display: flex; flex-direction: column; justify-content: center; }
+    .photo-label .cassette-title-input { flex: none; font-size: 8.4cqw; line-height: 1.15; height: 1.2em; padding: 0; }
+    .photo-label .photo-song { flex: none; line-height: 1.4; font-family: 'Patrick Hand', cursive; font-size: 4.2cqw; color: #4a4e57; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.layout-photo .photo-cassette { display: block; }
+    body.layout-photo .illustrated-cassette { display: none; }
+    body.bg-dark .cassette-hint { color: rgba(255,255,255,.75); }
+    .config-btn { min-height: 44px; }
+    .config-btn[aria-pressed="true"] { background: #E2542D; border-color: #E2542D; color: #fff; }
+    .swatch { width: 40px; height: 40px; border-radius: 999px; border: 2px solid rgba(255,255,255,.2); }
+    .swatch[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 3px #E2542D; }
+    @media (prefers-reduced-motion: reduce) { .tape-move, .tape-spin { animation: none; } }
+
+    /* Cassette alone fills the first screen; controls sit below */
+    .cassette-stage {
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      min-height: calc(100vh - 2.25rem);
+      min-height: calc(100dvh - max(1rem, env(safe-area-inset-top)) - max(1.25rem, env(safe-area-inset-bottom)));
+      margin-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    }
+    .cassette-stage > svg, .cassette-stage > .photo-cassette { max-width: min(900px, calc((100vh - 3rem) * 1.5)); max-width: min(900px, calc((100dvh - 3rem) * 1.5)); }
+    .cassette-hint { display: none; }
+    main { max-width: 56rem !important; }
+
+    /* ===== Walkman player ===== */
+    .walkman { display: none; width: 100%; max-width: min(900px, calc((100vh - 3rem) * 1.49)); max-width: min(900px, calc((100svh - 3rem) * 1.49)); }
+    .walkman-extras { display: none; width: 100%; max-width: 600px; }
+    body.layout-walkman .walkman-extras { display: block; }
+    /* Player alone fills the screen, even after Safari's toolbar collapses; centred in the area seen with the toolbar showing */
+    body.layout-walkman .cassette-stage { min-height: 100vh; min-height: 100lvh; box-sizing: border-box; padding-bottom: calc(100lvh - 100svh); }
+    body.layout-walkman .walkman { display: block; }
+    body.layout-walkman .cassette-stage > svg.illustrated-cassette, body.layout-walkman .cassette-stage > .photo-cassette { display: none; }
+    .wm-stage { position: relative; width: 100%; aspect-ratio: 2073 / 1390; perspective: 1400px; }
+    .wm-stage > img, .wm-stage > .wm-btn, .wm-cassette, .wm-cassette > * , .wm-clip > img { position: absolute; }
+    .wm-body { inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .wm-stage > img.wm-spin { z-index: 2; filter: brightness(.82); }
+    .wm-btn { z-index: 2; height: 48px; padding: 0; background: none; border: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+    .wm-cap { position: absolute; bottom: 0; display: block; overflow: hidden; }
+    .wm-cap img { display: block; width: 100%; height: 100%; transition: transform .28s cubic-bezier(.3,2.2,.5,1), filter .2s; }
+    body.tape-playing [data-wm="play"] img, body.tape-paused [data-wm="pause"] img { transform: translateY(30%); filter: brightness(.82); }
+    .wm-btn.held img, body .wm-btn.held img { transform: translateY(48%); filter: brightness(.68); transition-duration: .05s; }
+    .wm-stage.bump { animation: wmBump .22s ease-out; }
+    @keyframes wmBump { 35% { transform: translateY(3px) scale(.995); } }
+    .wm-cassette { z-index: 3; container-type: inline-size; filter: hue-rotate(var(--hue, 0deg)); }
+    .wm-window { background: #17191d; border-radius: 999px; }
+    .wm-window::after { content: ""; position: absolute; left: 41%; right: 41%; top: 40%; height: 20%; background: repeating-linear-gradient(90deg, rgba(255,255,255,.45) 0 1px, transparent 1px 16.5%); }
+    .wm-clip { inset: 0; clip-path: inset(36.6% 19.6% 36% 23% round 999px); }
+    .wm-clip > img { transition: transform .5s linear; }
+    .coil-l { transform: scale(var(--coil-l, 1)); }
+    .coil-r { transform: scale(var(--coil-r, .55)); }
+    .wm-spin { animation: spinReel 2.6s linear infinite; animation-play-state: paused; }
+    .wm-spin.ccw { animation-direction: reverse; }
+    body.tape-playing .wm-spin { animation-play-state: running; }
+    body.tape-fast .wm-spin { animation-duration: .35s; animation-play-state: running; }
+    body.swapping .wm-spin { animation-play-state: paused !important; }
+    .wm-cassette.move { transition: transform .65s cubic-bezier(.5,0,.3,1), opacity .5s; }
+    .wm-cassette.out { transform: translateY(-105%); opacity: 0; }
+    .wm-door { z-index: 4; transform-origin: center bottom; pointer-events: none; opacity: .32; transition: transform .6s cubic-bezier(.3,.8,.3,1), opacity .6s; }
+    body.door-open .wm-door { transform: rotateX(-70deg); opacity: .9; }
+    .deck-lcd { display: flex; gap: 8px; background: #101410; color: #7ef29d; border-radius: 8px; padding: 8px 10px; font: 500 12px 'JetBrains Mono', monospace; white-space: nowrap; }
+    .deck-lcd span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .shelf { display: flex; gap: 6px; margin-top: 8px; }
+    .spine { flex: 1; min-height: 44px; min-width: 0; border-radius: 6px; background: #f8f5ec; border-left: 10px solid var(--c); font: 17px 'Patrick Hand', cursive; color: #18191c; white-space: nowrap; overflow: hidden; }
+    .insert:not([hidden]) { display: flex; gap: 6px; margin-top: 8px; }
+    .insert input { flex: 1; min-width: 0; border-radius: 8px; padding: 0 10px; min-height: 44px; font-size: 16px; }
+    .insert button { min-height: 44px; padding: 0 16px; border-radius: 8px; background: #24272c; color: #fff; font-weight: 600; }
+    @media (prefers-reduced-motion: reduce) { .wm-cassette.move, .wm-door, .wm-cap img { transition: none; } .wm-stage.bump { animation: none; } }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center">
+
+  <!-- 2-Step Safari "Add to Home Screen" Modal -->
+  <div
+    id="iosInstallModal"
+    class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="iosModalTitle"
+  >
+    <div class="w-full max-w-sm bg-[#25282e] text-[#f8f5ec] rounded-2xl p-5 border border-white/15 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 id="iosModalTitle" class="text-base font-bold text-[#ebb142]">Install Gaurav's Tape on iPhone</h2>
+        <button
+          id="closeIosModalBtn"
+          type="button"
+          aria-label="Close instructions"
+          class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-gray-200 font-bold"
+        >
+          ✕
+        </button>
+      </div>
+      <ol class="flex flex-col gap-3 text-sm text-gray-200">
+        <li class="flex items-start gap-3 bg-[#14171a] p-3 rounded-xl border border-white/10">
+          <span class="w-6 h-6 shrink-0 rounded-full bg-[#df5a2b] text-white font-bold text-xs flex items-center justify-center mt-0.5">1</span>
+          <span>Open this page in <strong>Safari</strong> and tap the <strong>Share</strong> button <span class="inline-block px-1.5 py-0.5 rounded bg-white/10 text-xs font-mono">↑</span> at the bottom of the screen.</span>
+        </li>
+        <li class="flex items-start gap-3 bg-[#14171a] p-3 rounded-xl border border-white/10">
+          <span class="w-6 h-6 shrink-0 rounded-full bg-[#1f8a88] text-white font-bold text-xs flex items-center justify-center mt-0.5">2</span>
+          <span>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</span>
+        </li>
+      </ol>
+      <button
+        id="gotItIosModalBtn"
+        type="button"
+        class="tactile-btn-primary w-full py-2.5 rounded-xl text-sm font-semibold text-white"
+      >
+        Got it
+      </button>
+    </div>
+  </div>
+
+  <main class="w-full max-w-2xl flex flex-col items-center gap-5">
+
+    <!-- =========================================================
+         1. SCALABLE SVG CASSETTE TAPE CENTERPIECE
+         ========================================================= -->
+    <section class="cassette-stage w-full relative select-none" aria-label="Retro Cassette Tape">
+      <div class="walkman">
+        <div class="wm-stage">
+          <button type="button" class="wm-btn" data-wm="rw" aria-label="Previous track" style="left:26.194%;bottom:93.813%;width:10.034%"><span class="wm-cap" style="left:8.65%;right:8.65%;aspect-ratio:172/88"><img src="wm-btn0.webp" alt="" /></span></button><button type="button" class="wm-btn" data-wm="ff" aria-label="Next track" style="left:36.276%;bottom:93.813%;width:9.744%"><span class="wm-cap" style="left:8.91%;right:8.91%;aspect-ratio:166/88"><img src="wm-btn1.webp" alt="" /></span></button><button type="button" class="wm-btn" data-wm="play" aria-label="Play" style="left:46.310%;bottom:93.813%;width:9.648%"><span class="wm-cap" style="left:9.00%;right:9.00%;aspect-ratio:164/88"><img src="wm-btn2.webp" alt="" /></span></button><button type="button" class="wm-btn" data-wm="stop" aria-label="Stop" style="left:56.343%;bottom:93.813%;width:9.600%"><span class="wm-cap" style="left:9.05%;right:9.05%;aspect-ratio:163/88"><img src="wm-btn3.webp" alt="" /></span></button><button type="button" class="wm-btn" data-wm="pause" aria-label="Pause" style="left:66.184%;bottom:93.813%;width:9.744%"><span class="wm-cap" style="left:8.91%;right:8.91%;aspect-ratio:166/88"><img src="wm-btn4.webp" alt="" /></span></button>
+          <img class="wm-body" src="wm-body.webp" alt="Cassette player" />
+          <img class="wm-spin " src="wm-gear.webp" alt="" style="left:14.327%;top:44.173%;width:6.561%" /><img class="wm-spin ccw" src="wm-gear.webp" alt="" style="left:13.507%;top:51.942%;width:4.052%" /><img class="wm-spin ccw" src="wm-gear.webp" alt="" style="left:82.055%;top:44.317%;width:6.175%" />
+          <div class="wm-cassette" id="wmCassette" style="left:17.893%;top:18.347%;width:66.543%;height:65.029%"><div class="wm-window" style="left:21.747%;top:39.203%;width:56.410%;height:24.928%"></div><div class="wm-clip"><img class="wm-coil coil-l" src="wm-coil.webp" alt="" style="left:15.432%;top:27.971%;width:31.339%" /><img class="wm-coil coil-r" src="wm-coil.webp" alt="" style="left:52.991%;top:27.971%;width:31.339%" /></div><img class="wm-spin ccw" src="wm-hub.webp" alt="" style="left:23.694%;top:40.580%;width:14.815%" /><img class="wm-spin ccw" src="wm-hub.webp" alt="" style="left:61.254%;top:40.580%;width:14.815%" /><img class="wm-full" src="wm-shell.webp" alt="" style="left:0;top:0;width:100%;height:100%" /><img class="wm-spin ccw" src="wm-roller.webp" alt="" style="left:7.740%;top:84.058%;width:7.692%" /><img class="wm-spin ccw" src="wm-roller.webp" alt="" style="left:84.330%;top:84.058%;width:7.692%" /></div>
+          <img class="wm-door" src="wm-door.webp" alt="" style="left:18.090%;top:18.345%;width:65.991%;height:74.892%" />
+        </div>
+      </div>
+      
+      <svg
+        viewBox="0 0 600 400"
+        class="illustrated-cassette w-full h-auto cassette-shadow"
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-label="Animated retro cassette tape"
+      >
+        <defs>
+          <!-- Clip path for the cream label -->
+          <clipPath id="labelClip">
+            <rect x="45" y="45" width="510" height="240" rx="20" ry="20" />
+          </clipPath>
+
+          <!-- Clip path for the pill-shaped tape window -->
+          <clipPath id="tapeWindowClip">
+            <rect x="135" y="153" width="330" height="96" rx="48" ry="48" />
+          </clipPath>
+        </defs>
+
+        <!-- Dark Charcoal Cassette Shell (#23252A) -->
+        <rect x="15" y="15" width="570" height="370" rx="34" ry="34" fill="#23252A" />
+
+        <!-- 4 Gray Corner Screws -->
+        <circle cx="42" cy="42" r="8.5" fill="#555963" />
+        <circle cx="558" cy="42" r="8.5" fill="#555963" />
+        <circle cx="42" cy="358" r="8.5" fill="#555963" />
+        <circle cx="558" cy="358" r="8.5" fill="#555963" />
+
+        <!-- Large Off-White Cream Rounded Label (#FAF8F0) -->
+        <rect x="45" y="45" width="510" height="240" rx="20" ry="20" fill="#FAF8F0" />
+
+        <!-- Editable Handwritten Label Title -->
+        <foreignObject x="65" y="49" width="470" height="60">
+          <div xmlns="http://www.w3.org/1999/xhtml" class="w-full h-full flex items-center justify-center">
+            <input
+              id="cassetteLabelInput"
+              type="text"
+              value="Gaurav's Playlist"
+              maxlength="28"
+              aria-label="Edit cassette playlist label"
+              title="Click to rename cassette label"
+              class="cassette-title-input"
+            />
+          </div>
+        </foreignObject>
+
+        <!-- Live Currently Playing Song Name on Cassette Label -->
+        <foreignObject x="65" y="112" width="470" height="36">
+          <div xmlns="http://www.w3.org/1999/xhtml" id="cassetteSongWrap" class="cassette-song-wrap">
+            <span id="cassetteSongText" class="cassette-song-text">
+              <span class="song-note">♪</span>Hawayein
+            </span>
+          </div>
+        </foreignObject>
+
+        <!-- Two Horizontal Color Stripes (clipped to label) -->
+        <g clip-path="url(#labelClip)">
+          <!-- Burnt Orange Stripe (#E2542D) -->
+          <rect x="45" y="155" width="510" height="46" fill="#E2542D" />
+          <!-- Teal Stripe (#178B8B) -->
+          <rect x="45" y="201" width="510" height="46" fill="#178B8B" />
+        </g>
+
+        <!-- Pill-Shaped Center Tape Window -->
+        <rect x="135" y="153" width="330" height="96" rx="48" ry="48" fill="#1b1d21" />
+
+        <!-- Brown Magnetic Tape Spools (dynamically resized with progress) -->
+        <g clip-path="url(#tapeWindowClip)">
+          <!-- Left supply spool (starts fuller, shrinks as tape plays) -->
+          <circle id="leftTapeRoll" cx="192" cy="201" r="86" fill="#734c33" />
+          <!-- Right take-up spool (starts smaller, grows as tape plays) -->
+          <circle id="rightTapeRoll" cx="408" cy="201" r="56" fill="#734c33" />
+        </g>
+
+        <!-- Moving tape in the window -->
+        <g clip-path="url(#tapeWindowClip)" stroke="#d9a77f" stroke-opacity=".4" stroke-width="1.5">
+          <circle class="tape-spin" cx="192" cy="201" r="62" stroke-dasharray="22 38" />
+          <circle class="tape-spin" cx="192" cy="201" r="76" stroke-dasharray="12 48" />
+          <circle class="tape-spin" cx="408" cy="201" r="52" stroke-dasharray="16 44" />
+        </g>
+
+        <!-- LEFT REEL (Rotates around 192, 201) -->
+        <g id="leftReel" class="reel-spin">
+          <circle cx="192" cy="201" r="44" fill="#FAF8F0" />
+          <circle cx="192" cy="168" r="6.5" fill="#E2542D" />
+          <g transform="translate(192, 201)" fill="#18191c">
+            <circle cx="0" cy="0" r="19" />
+            <rect x="-4.5" y="-29" width="9" height="58" rx="1.5" transform="rotate(0)" />
+            <rect x="-4.5" y="-29" width="9" height="58" rx="1.5" transform="rotate(60)" />
+            <rect x="-4.5" y="-29" width="9" height="58" rx="1.5" transform="rotate(120)" />
+            <circle cx="0" cy="0" r="13" fill="#18191c" />
+          </g>
+        </g>
+
+        <!-- RIGHT REEL (Rotates around 408, 201) -->
+        <g id="rightReel" class="reel-spin">
+          <circle cx="408" cy="201" r="44" fill="#FAF8F0" />
+          <circle cx="408" cy="168" r="6.5" fill="#E2542D" />
+          <g transform="translate(408, 201)" fill="#18191c">
+            <circle cx="0" cy="0" r="19" />
+            <rect x="-4.5" y="-29" width="9" height="58" rx="1.5" transform="rotate(0)" />
+            <rect x="-4.5" y="-29" width="9" height="58" rx="1.5" transform="rotate(60)" />
+            <rect x="-4.5" y="-29" width="9" height="58" rx="1.5" transform="rotate(120)" />
+            <circle cx="0" cy="0" r="13" fill="#18191c" />
+          </g>
+        </g>
+
+        <!-- Bottom Light Gray Trapezoid -->
+        <polygon points="168,312 432,312 460,385 140,385" fill="#b7bcc2" />
+        <!-- Two Dark Circular Holes -->
+        <circle cx="218" cy="352" r="12" fill="#18191c" />
+        <circle cx="382" cy="352" r="12" fill="#18191c" />
+
+        <!-- Magnetic tape running along the bottom -->
+        <path d="M88 285 L62 350 Q62 372 86 372 H514 Q538 372 538 350 L505 285" fill="none" stroke="#734c33" stroke-width="5" opacity=".9" />
+        <path class="tape-move" d="M88 285 L62 350 Q62 372 86 372 H514 Q538 372 538 350 L505 285" stroke="#f0c79c" stroke-width="2" stroke-dasharray="8 22" />
+        <g fill="#8b9099"><circle cx="72" cy="360" r="8" /><circle cx="528" cy="360" r="8" /></g>
+      </svg>
+
+      <!-- Photo layout -->
+      <div class="photo-cassette">
+        <img class="base" src="tape.webp" alt="Cassette tape" />
+        <img class="photo-reel" src="reel0.webp" alt="" style="left:23.837%;top:40.797%;width:14.530%" />
+        <img class="photo-reel" src="reel1.webp" alt="" style="left:61.396%;top:40.797%;width:14.530%" />
+        <svg viewBox="196 144 2106 1380" aria-hidden="true">
+          <defs>
+            <clipPath id="photoWin"><path d="M1062 710 H1430 V1002 H1062 Z" /></clipPath>
+            <clipPath id="photoLow"><rect x="196" y="1166" width="2106" height="358" /></clipPath>
+          </defs>
+          <g clip-path="url(#photoWin)" stroke="#d9a77f" stroke-opacity=".45" stroke-width="5">
+            <circle class="tape-spin" cx="851" cy="860" r="245" stroke-dasharray="24 36" />
+            <circle class="tape-spin" cx="851" cy="860" r="310" stroke-dasharray="14 46" />
+            <circle class="tape-spin" cx="1642" cy="860" r="245" stroke-dasharray="20 40" />
+            <path d="M1062 960 H1430" stroke="#734c33" stroke-opacity="1" stroke-width="20" />
+            <path class="tape-move" d="M1062 960 H1430" stroke-dasharray="20 40" />
+          </g>
+          <g clip-path="url(#photoLow)">
+            <path d="M452 940 L408 1380 Q405 1452 490 1456 H2000 Q2085 1452 2082 1380 L1925 940" fill="none" stroke="#8a5a3c" stroke-width="16" opacity=".8" />
+            <path class="tape-move" d="M452 940 L408 1380 Q405 1452 490 1456 H2000 Q2085 1452 2082 1380 L1925 940" stroke="#f0c79c" stroke-width="7" stroke-dasharray="22 38" opacity=".8" />
+          </g>
+        </svg>
+        <div class="photo-label">
+          <input id="photoLabelInput" type="text" value="Gaurav's Playlist" maxlength="28" aria-label="Edit cassette playlist label" class="cassette-title-input" />
+          <div id="photoSong" class="photo-song"></div>
+        </div>
+      </div>
+
+      <p class="cassette-hint text-center text-xs font-medium text-[#23252A]/75 mt-1">
+        Click the handwritten title on the cassette to rename it
+      </p>
+    </section>
+
+    <div class="walkman-extras">
+        <div class="deck-lcd"><b id="deckStatus">READY</b><span id="deckSong"></span></div>
+        <div class="shelf">
+          <button type="button" class="spine" data-tape="loadMoodLifterBtn" style="--c:#df5a2b">Mood Lifter</button>
+          <button type="button" class="spine" data-tape="loadSamplePlaylistBtn" style="--c:#1f8a88">Chill Mix</button>
+          <button type="button" class="spine" id="ownSpine" style="--c:#7b5cc4" aria-expanded="false">&#9167;&#xFE0E; Your tape</button>
+        </div>
+        <form class="insert" id="insertForm" hidden>
+          <input id="insertUrl" type="text" placeholder="Paste a YouTube link" aria-label="YouTube link for a new tape" />
+          <button type="submit">Insert</button>
+        </form>
+    </div>
+
+    <!-- =========================================================
+         2. RETRO CASSETTE DECK CONTROLS & LCD READOUT
+         ========================================================= -->
+    <section class="w-full max-w-[600px] deck-panel rounded-2xl p-4 sm:p-5 text-white flex flex-col gap-4">
+
+      <!-- Dark Retro LCD Readout Bar -->
+      <div class="lcd-screen rounded-xl px-4 py-3 flex flex-col gap-1.5">
+        <div class="flex items-center justify-between text-[11px] tracking-wider uppercase">
+          <div class="flex items-center gap-2">
+            <span id="statusDot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="statusText" class="text-amber-300 font-bold">LOADING...</span>
+          </div>
+          <span id="trackIndexText" class="text-emerald-300/80 font-medium">TRK 01/15</span>
+        </div>
+        <div class="overflow-hidden whitespace-nowrap text-ellipsis">
+          <span id="songTitleText" class="text-sm sm:text-base font-bold text-[#7ef29d]">
+            Initializing Cassette Deck...
+          </span>
+        </div>
+        <!-- Inline status / error notice (never uses alert) -->
+        <div id="noticeBanner" class="hidden text-xs text-amber-200 bg-amber-500/15 border border-amber-400/35 rounded-lg px-3 py-2 mt-1 leading-relaxed"></div>
+      </div>
+
+      <!-- Track Progress Bar & Timestamps -->
+      <div class="flex items-center gap-3">
+        <span id="currentTimeText" class="text-xs font-mono text-gray-300 w-12 text-right">0:00</span>
+        <input
+          id="progressSlider"
+          type="range"
+          min="0"
+          max="100"
+          value="0"
+          step="1"
+          aria-label="Track progress"
+          class="retro-slider flex-1"
+        />
+        <span id="durationText" class="text-xs font-mono text-gray-300 w-12">0:00</span>
+      </div>
+
+      <!-- Main Tactile Transport Controls + Volume -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <!-- Prev / Play-Pause / Stop / Next -->
+        <div class="flex items-center gap-2.5 mx-auto sm:mx-0">
+          <!-- Previous Track -->
+          <button
+            id="prevBtn"
+            type="button"
+            aria-label="Previous Track"
+            title="Previous Track / Chapter"
+            class="tactile-btn w-11 h-11 rounded-xl flex items-center justify-center text-gray-100"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+            </svg>
+          </button>
+
+          <!-- Play / Pause Toggle -->
+          <button
+            id="playPauseBtn"
+            type="button"
+            aria-label="Play or Pause"
+            title="Play / Pause"
+            class="tactile-btn-primary w-14 h-12 rounded-xl flex items-center justify-center text-white"
+          >
+            <svg id="playIcon" class="w-6 h-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg id="pauseIcon" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+            </svg>
+          </button>
+
+          <!-- Stop Button -->
+          <button
+            id="stopBtn"
+            type="button"
+            aria-label="Stop"
+            title="Stop Tape"
+            class="tactile-btn w-11 h-11 rounded-xl flex items-center justify-center text-gray-100"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="6" width="12" height="12" rx="1.5" />
+            </svg>
+          </button>
+
+          <!-- Next Track -->
+          <button
+            id="nextBtn"
+            type="button"
+            aria-label="Next Track"
+            title="Next Track / Chapter"
+            class="tactile-btn w-11 h-11 rounded-xl flex items-center justify-center text-gray-100"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Volume Control & Mute -->
+        <div class="flex items-center gap-2 mx-auto sm:mx-0 bg-[#1a1c20] px-3 py-2 rounded-xl border border-white/5">
+          <button
+            id="muteBtn"
+            type="button"
+            aria-label="Mute or Unmute"
+            title="Mute / Unmute"
+            class="text-gray-300 hover:text-white transition-colors p-1"
+          >
+            <svg id="volOnIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+            </svg>
+            <svg id="volOffIcon" class="w-5 h-5 hidden text-rose-400" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" />
+            </svg>
+          </button>
+          <input
+            id="volumeSlider"
+            type="range"
+            min="0"
+            max="100"
+            value="85"
+            aria-label="Volume"
+            class="retro-slider w-24"
+          />
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <hr class="border-white/10" />
+
+      <!-- =========================================================
+           3. LOAD TAPE & QUEUE BAR
+           ========================================================= -->
+      <form id="loadForm" class="flex flex-col gap-2.5">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="urlInput"
+            type="text"
+            value="https://youtu.be/Rg3YlUwSkUc?si=PqBGJX1jYmzTwny3"
+            placeholder="Paste YouTube / YouTube Music URL, youtu.be link, or Playlist ID..."
+            class="flex-1 bg-[#14171a] text-sm text-gray-100 placeholder-gray-500 rounded-xl px-3.5 py-2.5 border border-white/10 focus:outline-none focus:border-[#E2542D] transition-colors"
+          />
+          <div class="flex gap-2">
+            <button
+              type="submit"
+              class="tactile-btn-primary px-4 py-2.5 rounded-xl text-sm font-semibold text-white whitespace-nowrap flex-1 sm:flex-none"
+            >
+              Load
+            </button>
+            <button
+              id="addToQueueBtn"
+              type="button"
+              class="tactile-btn-teal px-3.5 py-2.5 rounded-xl text-sm font-semibold text-white whitespace-nowrap flex-1 sm:flex-none"
+            >
+              + Add to Queue
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick-Switch Presets -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
+          <div class="flex flex-wrap items-center gap-2">
+            <span>Quick Tapes:</span>
+            <button
+              id="loadMoodLifterBtn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[#F0B342] font-medium border border-white/10 transition-colors"
+            >
+              Mood Lifter (15 Tracks)
+            </button>
+            <button
+              id="loadSamplePlaylistBtn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-emerald-300 font-medium border border-white/10 transition-colors"
+            >
+              Chill Embed-Friendly Mix
+            </button>
+          </div>
+
+          <button
+            id="toggleTracklistBtn"
+            type="button"
+            class="text-gray-300 hover:text-white font-semibold underline underline-offset-2 transition-colors"
+          >
+            Tracklist / Queue (15)
+          </button>
+        </div>
+      </form>
+
+      <!-- =========================================================
+           4. TRACKLIST / QUEUE DRAWER
+           ========================================================= -->
+      <div id="tracklistDrawer" class="hidden bg-[#14171a] rounded-xl border border-white/10 p-3">
+        <div class="flex items-center justify-between mb-2">
+          <h3 id="tracklistHeader" class="text-xs font-bold uppercase tracking-wider text-[#F0B342]">
+            Tape Chapters — Mood Lifter Playlist
+          </h3>
+          <button
+            id="clearQueueBtn"
+            type="button"
+            class="hidden text-[11px] text-rose-400 hover:text-rose-300 font-medium"
+          >
+            Clear Queue
+          </button>
+        </div>
+        <ul id="tracklistContainer" class="tracklist-scroll max-h-48 overflow-y-auto flex flex-col gap-1 text-xs">
+          <!-- Populated dynamically -->
+        </ul>
+      </div>
+
+      <!-- =========================================================
+           5. COMPACT VISIBLE "DECK MONITOR" (YouTube IFrame)
+           Always visible at >=280x158px so YouTube never stalls
+           ========================================================= -->
+      <div class="bg-[#14171a] rounded-xl border border-white/10 p-3 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#E2542D]"></span>
+            <span class="font-semibold text-gray-200">Deck Monitor</span>
+            <span class="text-gray-500 hidden sm:inline">• Click Play here if autoplay is blocked</span>
+          </div>
+          <button
+            id="toggleMonitorSizeBtn"
+            type="button"
+            class="text-[#F0B342] hover:text-[#f8cb71] font-semibold transition-colors"
+          >
+            Expand Video
+          </button>
+        </div>
+
+        <div class="flex justify-center">
+          <div id="deckMonitorWrap" class="deck-monitor-wrap is-mini rounded-lg bg-black border border-white/10 shadow-inner">
+            <div id="youtube-player" class="w-full h-full"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+    <!-- Customize -->
+    <section class="w-full max-w-[600px] deck-panel rounded-2xl p-4 text-white flex flex-col gap-3" aria-label="Customize">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-[#F0B342]">Customize</h2>
+      <div class="flex gap-2">
+        <button type="button" data-layout="walkman" class="config-btn flex-1 rounded-xl border border-white/15 text-sm font-semibold">Walkman</button>
+        <button type="button" data-layout="illustrated" class="config-btn flex-1 rounded-xl border border-white/15 text-sm font-semibold">Illustrated</button>
+        <button type="button" data-layout="photo" class="config-btn flex-1 rounded-xl border border-white/15 text-sm font-semibold">Photo</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" class="swatch" data-bg="#ebb142" aria-label="Amber background" style="background:#ebb142"></button>
+        <button type="button" class="swatch" data-bg="#f3ead6" aria-label="Cream background" style="background:#f3ead6"></button>
+        <button type="button" class="swatch" data-bg="#1f8a88" aria-label="Teal background" style="background:#1f8a88"></button>
+        <button type="button" class="swatch" data-bg="#e8755a" aria-label="Coral background" style="background:#e8755a"></button>
+        <button type="button" class="swatch" data-bg="#b9a7e0" aria-label="Lavender background" style="background:#b9a7e0"></button>
+        <button type="button" class="swatch" data-bg="#1c2130" aria-label="Midnight background" style="background:#1c2130"></button>
+        <button type="button" class="swatch" data-bg="#000000" aria-label="Black background" style="background:#000000"></button>
+        <label class="flex items-center gap-1.5 text-xs text-gray-300">Custom <input id="bgPicker" type="color" value="#ebb142" class="w-10 h-10 bg-transparent border-0 p-0" /></label>
+      </div>
+    </section>
+  <!-- Dismissible "Add to iPhone" Helper Pill (hidden automatically in standalone mode) -->
+  <div id="iosInstallBar" class="hidden w-full max-w-[600px] mb-3 flex items-center justify-between gap-2 bg-[#25282e]/95 text-[#f8f5ec] px-3.5 py-2 rounded-full shadow-lg border border-white/10">
+    <button
+      id="openIosModalBtn"
+      type="button"
+      class="flex items-center gap-2 text-xs font-semibold text-left flex-1 min-h-[32px]"
+    >
+      <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#df5a2b] text-white text-xs">↑</span>
+      <span>Add to iPhone Home Screen for full-screen app mode</span>
+    </button>
+    <button
+      id="dismissIosBarBtn"
+      type="button"
+      aria-label="Dismiss Add to iPhone banner"
+      class="text-gray-400 hover:text-white px-2 py-1 text-sm font-bold"
+    >
+      ✕
+    </button>
+  </div>
+  </main>
+
+  <!-- =========================================================
+       YOUTUBE IFRAME API & CASSETTE DECK LOGIC
+       ========================================================= -->
+  <script>
+    // 15-track chapter timestamps for Rg3YlUwSkUc ("Mood Lifter Playlist | Sony Music India")
+    const MOOD_LIFTER_ID = 'Rg3YlUwSkUc';
+    const MOOD_LIFTER_CHAPTERS = [
+      { title: 'Hawayein', time: 0 },
+      { title: 'Kesariya', time: 4 * 60 + 45 },
+      { title: 'Raanjhanaa', time: 9 * 60 + 11 },
+      { title: 'Tere Bina', time: 13 * 60 + 21 },
+      { title: 'Raataan Lambiyan', time: 18 * 60 + 23 },
+      { title: 'Dekhha Tenu', time: 22 * 60 + 12 },
+      { title: 'Love You Zindagi', time: 26 * 60 + 48 },
+      { title: 'Pani Da Rang', time: 30 * 60 + 41 },
+      { title: 'Daryaa', time: 34 * 60 + 38 },
+      { title: 'Dhokha Dhadi', time: 38 * 60 + 59 },
+      { title: 'Aashiq Tera', time: 43 * 60 + 7 },
+      { title: 'Gerua', time: 48 * 60 + 0 },
+      { title: 'Enna Sona', time: 53 * 60 + 42 },
+      { title: 'The Humma Song', time: 57 * 60 + 14 },
+      { title: 'Barso Re', time: 60 * 60 + 12 }
+    ];
+
+    // Embed-friendly fallback sample mix (in case Sony Music India restricts embedding on a network/origin)
+    const SAMPLE_MIX_QUEUE = [
+      { id: 'jfKfPfyJRdk', title: 'Lofi Girl — Beats to Relax / Study To' },
+      { id: '4xDzrJKXOOY', title: 'Synthwave Radio — Beats to Chill / Game To' },
+      { id: '5yx6BWlEVcY', title: 'Chillhop Radio — Jazzy & Lofi Hip Hop' },
+      { id: '7NOSDKb0HlU', title: 'Chillhop Radio — Beats to Study / Relax To' },
+      { id: 'rUxyKA_-grg', title: 'Lofi Girl — Beats to Sleep / Chill To' }
+    ];
+
+    // Player & App State
+    let player = null;
+    let isPlayerReady = false;
+    let pendingLoadRequest = null;
+    let isSeeking = false;
+    let progressInterval = null;
+    let fastSpinTimeout = null;
+
+    // Mode: 'chapters' | 'playlist' | 'queue' | 'single'
+    let playbackMode = 'chapters';
+    let currentVideoId = MOOD_LIFTER_ID;
+    let currentPlaylistId = null;
+    let currentChapterIndex = 0;
+
+    // Custom Tape Queue for user-added videos
+    let customQueue = [];
+    let customQueueIndex = 0;
+
+    // DOM Elements
+    const leftReel = document.getElementById('leftReel');
+    const rightReel = document.getElementById('rightReel');
+    const leftTapeRoll = document.getElementById('leftTapeRoll');
+    const rightTapeRoll = document.getElementById('rightTapeRoll');
+
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const trackIndexText = document.getElementById('trackIndexText');
+    const songTitleText = document.getElementById('songTitleText');
+    const noticeBanner = document.getElementById('noticeBanner');
+
+    const prevBtn = document.getElementById('prevBtn');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const progressSlider = document.getElementById('progressSlider');
+    const currentTimeText = document.getElementById('currentTimeText');
+    const durationText = document.getElementById('durationText');
+
+    const muteBtn = document.getElementById('muteBtn');
+    const volOnIcon = document.getElementById('volOnIcon');
+    const volOffIcon = document.getElementById('volOffIcon');
+    const volumeSlider = document.getElementById('volumeSlider');
+
+    const loadForm = document.getElementById('loadForm');
+    const urlInput = document.getElementById('urlInput');
+    const addToQueueBtn = document.getElementById('addToQueueBtn');
+    const loadMoodLifterBtn = document.getElementById('loadMoodLifterBtn');
+    const loadSamplePlaylistBtn = document.getElementById('loadSamplePlaylistBtn');
+
+    const toggleTracklistBtn = document.getElementById('toggleTracklistBtn');
+    const tracklistDrawer = document.getElementById('tracklistDrawer');
+    const tracklistHeader = document.getElementById('tracklistHeader');
+    const tracklistContainer = document.getElementById('tracklistContainer');
+    const clearQueueBtn = document.getElementById('clearQueueBtn');
+
+    const deckMonitorWrap = document.getElementById('deckMonitorWrap');
+    const toggleMonitorSizeBtn = document.getElementById('toggleMonitorSizeBtn');
+    const cassetteLabelInput = document.getElementById('cassetteLabelInput');
+    const cassetteSongWrap = document.getElementById('cassetteSongWrap');
+    const cassetteSongText = document.getElementById('cassetteSongText');
+    let lastCassetteSongTitle = '';
+
+    function setCassetteSongTitle(title) {
+      const cleanTitle = (title || 'Ready — Press Play').trim();
+      if (cleanTitle === lastCassetteSongTitle || !cassetteSongWrap || !cassetteSongText) return;
+      lastCassetteSongTitle = cleanTitle;
+
+      cassetteSongText.innerHTML = `<span class="song-note">♪</span>${cleanTitle.replace(/[<>&"']/g, (ch) => ({
+        '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;'
+      }[ch]))}`;
+
+      // Reset scroll state before measuring
+      cassetteSongWrap.classList.remove('is-scrolling');
+      cassetteSongWrap.style.removeProperty('--marquee-offset');
+      cassetteSongWrap.style.removeProperty('--marquee-duration');
+
+      requestAnimationFrame(() => {
+        const overflow = cassetteSongText.scrollWidth - cassetteSongWrap.clientWidth;
+        if (overflow > 6) {
+          const offset = -(overflow + 24);
+          const duration = Math.max(6, Math.min(20, Math.round(overflow / 22) + 4));
+          cassetteSongWrap.style.setProperty('--marquee-offset', `${offset}px`);
+          cassetteSongWrap.style.setProperty('--marquee-duration', `${duration}s`);
+          cassetteSongWrap.classList.add('is-scrolling');
+        }
+      });
+    }
+
+    // Persist custom cassette label in localStorage
+    try {
+      const savedLabel = localStorage.getItem('cassetteLabelTitle');
+      if (savedLabel) cassetteLabelInput.value = savedLabel;
+      cassetteLabelInput.addEventListener('input', () => {
+        localStorage.setItem('cassetteLabelTitle', cassetteLabelInput.value);
+      });
+    } catch (e) {}
+
+    // =========================================================
+    // ROBUST YOUTUBE URL PARSER
+    // =========================================================
+    function parseYouTubeInput(raw) {
+      const input = (raw || '').trim();
+      if (!input) return null;
+
+      try {
+        const urlStr = /^https?:\/\//i.test(input) ? input : 'https://' + input;
+        const url = new URL(urlStr);
+        const host = url.hostname.replace(/^www\./i, '').toLowerCase();
+
+        const listId = url.searchParams.get('list');
+        let videoId = url.searchParams.get('v');
+
+        // Handle youtu.be/<VIDEO_ID>?si=...
+        if (host === 'youtu.be') {
+          const segments = url.pathname.split('/').filter(Boolean);
+          if (segments[0]) videoId = segments[0];
+        }
+
+        // Handle youtube.com/shorts/<VIDEO_ID> or /embed/<VIDEO_ID> or /live/<VIDEO_ID>
+        if (host.endsWith('youtube.com')) {
+          const segments = url.pathname.split('/').filter(Boolean);
+          if (!videoId && (segments[0] === 'shorts' || segments[0] === 'embed' || segments[0] === 'live')) {
+            videoId = segments[1] || null;
+          }
+        }
+
+        // Clean any stray characters from videoId
+        if (videoId && /^[A-Za-z0-9_-]{11}/.test(videoId)) {
+          videoId = videoId.slice(0, 11);
+        }
+
+        if (listId && videoId) {
+          return { type: 'video_in_playlist', videoId, listId };
+        }
+        if (listId) {
+          return { type: 'playlist', listId };
+        }
+        if (videoId) {
+          return { type: 'video', videoId };
+        }
+      } catch (e) {
+        // Fall through to raw ID checks
+      }
+
+      // Raw 11-character Video ID
+      if (/^[A-Za-z0-9_-]{11}$/.test(input)) {
+        return { type: 'video', videoId: input };
+      }
+
+      // Raw Playlist ID (PL, RD, OLAK, UU, LL, etc.)
+      if (/^(PL|RD|OLAK|UU|LL|FL|WL)[A-Za-z0-9_-]{10,}$/i.test(input) || /^[A-Za-z0-9_-]{13,}$/.test(input)) {
+        return { type: 'playlist', listId: input };
+      }
+
+      return null;
+    }
+
+    // =========================================================
+    // YOUTUBE IFRAME API INITIALIZATION
+    // =========================================================
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    const firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+    window.onYouTubeIframeAPIReady = function () {
+      // Never pass origin: 'null' — only include origin if http:// or https://
+      const playerVars = {
+        playsinline: 1,
+        rel: 0,
+        modestbranding: 1,
+        enablejsapi: 1
+      };
+
+      if (window.location.origin && /^https?:\/\//i.test(window.location.origin)) {
+        playerVars.origin = window.location.origin;
+      }
+
+      player = new YT.Player('youtube-player', {
+        height: '100%',
+        width: '100%',
+        videoId: MOOD_LIFTER_ID,
+        playerVars: playerVars,
+        events: {
+          onReady: onPlayerReady,
+          onStateChange: onPlayerStateChange,
+          onError: onPlayerError
+        }
+      });
+    };
+
+    function applyIframeAttributes() {
+      try {
+        if (player && typeof player.getIframe === 'function') {
+          const iframe = player.getIframe();
+          if (iframe) {
+            iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+          }
+        }
+      } catch (e) {}
+    }
+
+    function onPlayerReady() {
+      isPlayerReady = true;
+      applyIframeAttributes();
+      player.setVolume(Number(volumeSlider.value));
+      setStatus('READY', 'bg-amber-400', 'text-amber-300');
+
+      // Execute any queued load request made before player was ready
+      if (pendingLoadRequest) {
+        const req = pendingLoadRequest;
+        pendingLoadRequest = null;
+        executeLoad(req);
+      } else {
+        playbackMode = 'chapters';
+        currentVideoId = MOOD_LIFTER_ID;
+        currentChapterIndex = 0;
+        renderTracklist();
+        updateLCDMetadata();
+      }
+
+      startProgressLoop();
+    }
+
+    function onPlayerStateChange(event) {
+      document.body.classList.toggle('tape-paused', event.data === YT.PlayerState.PAUSED);
+      const state = event.data;
+
+      if (state === YT.PlayerState.PLAYING) {
+        hideNotice();
+        setReelsSpinning(true);
+        setPlayPauseUI(true);
+        setStatus('PLAYING', 'bg-emerald-400', 'text-emerald-300');
+        updateLCDMetadata();
+      } else if (state === YT.PlayerState.PAUSED) {
+        setReelsSpinning(false);
+        setPlayPauseUI(false);
+        setStatus('PAUSED', 'bg-amber-400', 'text-amber-300');
+      } else if (state === YT.PlayerState.BUFFERING) {
+        setReelsSpinning(false);
+        setStatus('BUFFERING', 'bg-sky-400', 'text-sky-300');
+      } else if (state === YT.PlayerState.ENDED) {
+        setReelsSpinning(false);
+        setPlayPauseUI(false);
+        // Auto-advance custom queue if active
+        if (playbackMode === 'queue' && customQueueIndex < customQueue.length - 1) {
+          customQueueIndex++;
+          playCustomQueueItem(customQueueIndex);
+        } else {
+          setStatus('ENDED', 'bg-gray-400', 'text-gray-300');
+        }
+      } else if (state === YT.PlayerState.CUED) {
+        setReelsSpinning(false);
+        setPlayPauseUI(false);
+        setStatus('READY', 'bg-amber-400', 'text-amber-300');
+        updateLCDMetadata();
+      }
+    }
+
+    function onPlayerError(event) {
+      const code = event.data;
+      setReelsSpinning(false);
+      setPlayPauseUI(false);
+      setStatus('ERROR', 'bg-rose-500', 'text-rose-400');
+
+      const ytLink = currentVideoId
+        ? `https://www.youtube.com/watch?v=${currentVideoId}`
+        : (currentPlaylistId ? `https://www.youtube.com/playlist?list=${currentPlaylistId}` : 'https://music.youtube.com');
+
+      if (code === 101 || code === 150) {
+        showNoticeHTML(
+          `Embedding disabled by video owner (e.g., record label restriction). Try another video/playlist, click <strong>Chill Embed-Friendly Mix</strong>, or <a href="${ytLink}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-[#F0B342] hover:text-white">open on YouTube ↗</a>.`
+        );
+      } else if (code === 153) {
+        showNoticeHTML(
+          `Player configuration/referrer blocked in this preview environment. Try <a href="${ytLink}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-[#F0B342] hover:text-white">opening on YouTube ↗</a> or hosting on a standard HTTPS page.`
+        );
+      } else if (code === 2 || code === 100) {
+        showNoticeHTML('Video or playlist not found. Please check the URL and try again.');
+      } else {
+        showNoticeHTML(`Playback error (Code ${code}). Try clicking Play directly in the Deck Monitor below.`);
+      }
+    }
+
+    // =========================================================
+    // LOAD & QUEUE EXECUTION
+    // =========================================================
+    function requestLoad(parsed) {
+      if (!isPlayerReady || !player) {
+        pendingLoadRequest = parsed;
+        setStatus('LOADING...', 'bg-amber-400', 'text-amber-300');
+        return;
+      }
+      const mood = parsed.videoId === MOOD_LIFTER_ID;
+      window.swapTape(mood ? null : 'My Mixtape', mood ? 0 : 250, () => executeLoad(parsed));
+    }
+
+    function executeLoad(parsed) {
+      hideNotice();
+      triggerFastSpin();
+
+      if (parsed.type === 'playlist') {
+        playbackMode = 'playlist';
+        currentPlaylistId = parsed.listId;
+        currentVideoId = null;
+        player.loadPlaylist({ list: parsed.listId, listType: 'playlist', index: 0 });
+        renderTracklist();
+      } else if (parsed.type === 'video_in_playlist') {
+        playbackMode = 'playlist';
+        currentPlaylistId = parsed.listId;
+        currentVideoId = parsed.videoId;
+        player.loadPlaylist({ list: parsed.listId, listType: 'playlist', index: 0 });
+        renderTracklist();
+      } else if (parsed.type === 'video') {
+        currentPlaylistId = null;
+        currentVideoId = parsed.videoId;
+        if (parsed.videoId === MOOD_LIFTER_ID) {
+          playbackMode = 'chapters';
+          currentChapterIndex = 0;
+        } else {
+          playbackMode = 'single';
+        }
+        player.loadVideoById(parsed.videoId);
+        renderTracklist();
+      }
+
+      updateLCDMetadata();
+    }
+
+    function playCustomQueueItem(index) {
+      if (!customQueue[index]) return;
+      playbackMode = 'queue';
+      customQueueIndex = index;
+      currentVideoId = customQueue[index].id;
+      currentPlaylistId = null;
+      hideNotice();
+      triggerFastSpin();
+      if (isPlayerReady && player) {
+        player.loadVideoById(customQueue[index].id);
+      }
+      renderTracklist();
+      updateLCDMetadata();
+    }
+
+    // =========================================================
+    // REEL & TAPE SPOOL ANIMATIONS
+    // =========================================================
+    function setReelsSpinning(isPlaying) {
+      document.body.classList.toggle('tape-playing', isPlaying);
+      leftReel.classList.toggle('is-playing', isPlaying);
+      rightReel.classList.toggle('is-playing', isPlaying);
+    }
+
+    function triggerFastSpin() {
+      clearTimeout(fastSpinTimeout);
+      document.body.classList.add('tape-fast');
+      leftReel.classList.add('fast-spin');
+      rightReel.classList.add('fast-spin');
+      fastSpinTimeout = setTimeout(() => {
+        document.body.classList.remove('tape-fast');
+        leftReel.classList.remove('fast-spin');
+        rightReel.classList.remove('fast-spin');
+      }, 420);
+    }
+
+    function updateTapeSpools(progressRatio) {
+      // Clamp between 0 and 1
+      const p = Math.max(0, Math.min(1, progressRatio || 0));
+      // Left spool shrinks from 88 -> 54; Right spool grows from 54 -> 88
+      const leftR = 88 - p * 34;
+      const rightR = 54 + p * 34;
+      document.documentElement.style.setProperty('--coil-l', (1 - p * 0.45).toFixed(3));
+      document.documentElement.style.setProperty('--coil-r', (0.55 + p * 0.45).toFixed(3));
+      leftTapeRoll.setAttribute('r', leftR.toFixed(1));
+      rightTapeRoll.setAttribute('r', rightR.toFixed(1));
+    }
+
+    // =========================================================
+    // UI & LCD HELPERS
+    // =========================================================
+    function setPlayPauseUI(isPlaying) {
+      playIcon.classList.toggle('hidden', isPlaying);
+      pauseIcon.classList.toggle('hidden', !isPlaying);
+    }
+
+    function setStatus(label, dotColorClass, textColorClass) {
+      statusText.textContent = label;
+      statusDot.className = 'inline-block w-2 h-2 rounded-full ' + dotColorClass;
+      statusText.className = 'font-bold ' + textColorClass;
+    }
+
+    function showNoticeHTML(html) {
+      noticeBanner.innerHTML = html;
+      noticeBanner.classList.remove('hidden');
+    }
+
+    function hideNotice() {
+      noticeBanner.classList.add('hidden');
+      noticeBanner.innerHTML = '';
+    }
+
+    function formatTime(seconds) {
+      if (!isFinite(seconds) || seconds < 0) return '0:00';
+      const hrs = Math.floor(seconds / 3600);
+      const mins = Math.floor((seconds % 3600) / 60);
+      const secs = Math.floor(seconds % 60);
+      if (hrs > 0) {
+        return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+      return `${mins}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function getChapterIndexForTime(seconds) {
+      let idx = 0;
+      for (let i = 0; i < MOOD_LIFTER_CHAPTERS.length; i++) {
+        if (seconds >= MOOD_LIFTER_CHAPTERS[i].time) {
+          idx = i;
+        } else {
+          break;
+        }
+      }
+      return idx;
+    }
+
+    function updateLCDMetadata() {
+      if (!isPlayerReady || !player) return;
+
+      try {
+        const data = player.getVideoData() || {};
+        if (data.video_id) currentVideoId = data.video_id;
+
+        if (playbackMode === 'chapters' && currentVideoId === MOOD_LIFTER_ID) {
+          const curTime = player.getCurrentTime() || 0;
+          const idx = getChapterIndexForTime(curTime);
+          if (idx !== currentChapterIndex) {
+            currentChapterIndex = idx;
+            renderTracklist();
+          }
+          const ch = MOOD_LIFTER_CHAPTERS[idx];
+          songTitleText.textContent = `${ch.title} — Mood Lifter Playlist`;
+          trackIndexText.textContent = `TRK ${String(idx + 1).padStart(2, '0')}/${String(MOOD_LIFTER_CHAPTERS.length).padStart(2, '0')}`;
+          setCassetteSongTitle(ch.title);
+          return;
+        }
+
+        if (playbackMode === 'queue' && customQueue.length > 0) {
+          const item = customQueue[customQueueIndex];
+          if (data.title && item && item.title.startsWith('Track ')) {
+            item.title = data.title;
+            renderTracklist();
+          }
+          const activeTitle = data.title || (item ? item.title : 'Custom Tape Track');
+          songTitleText.textContent = activeTitle;
+          trackIndexText.textContent = `QUE ${String(customQueueIndex + 1).padStart(2, '0')}/${String(customQueue.length).padStart(2, '0')}`;
+          setCassetteSongTitle(activeTitle);
+          return;
+        }
+
+        if (playbackMode === 'playlist') {
+          const pl = player.getPlaylist();
+          const idx = player.getPlaylistIndex();
+          const activeTitle = data.title || 'Loading Playlist Track...';
+          songTitleText.textContent = activeTitle;
+          if (Array.isArray(pl) && pl.length > 0 && idx >= 0) {
+            trackIndexText.textContent = `TRK ${String(idx + 1).padStart(2, '0')}/${String(pl.length).padStart(2, '0')}`;
+          } else {
+            trackIndexText.textContent = 'PLAYLIST';
+          }
+          setCassetteSongTitle(activeTitle);
+          return;
+        }
+
+        // Single video mode
+        const singleTitle = data.title || 'Ready — Press Play';
+        songTitleText.textContent = singleTitle;
+        trackIndexText.textContent = 'SINGLE';
+        setCassetteSongTitle(singleTitle);
+      } catch (e) {}
+    }
+
+    function startProgressLoop() {
+      if (progressInterval) clearInterval(progressInterval);
+      progressInterval = setInterval(() => {
+        if (!isPlayerReady || !player || isSeeking) return;
+        try {
+          const duration = player.getDuration() || 0;
+          const current = player.getCurrentTime() || 0;
+
+          if (duration > 0) {
+            progressSlider.max = Math.floor(duration);
+            progressSlider.value = Math.floor(current);
+            currentTimeText.textContent = formatTime(current);
+            durationText.textContent = formatTime(duration);
+            updateTapeSpools(current / duration);
+          } else {
+            progressSlider.max = 100;
+            progressSlider.value = 100;
+            currentTimeText.textContent = formatTime(current);
+            durationText.textContent = 'LIVE';
+            updateTapeSpools(0.5);
+          }
+
+          // Keep chapter title synced while playing Rg3YlUwSkUc
+          if (playbackMode === 'chapters' && currentVideoId === MOOD_LIFTER_ID) {
+            const idx = getChapterIndexForTime(current);
+            if (idx !== currentChapterIndex) {
+              currentChapterIndex = idx;
+              updateLCDMetadata();
+              renderTracklist();
+            }
+          }
+        } catch (e) {}
+      }, 500);
+    }
+
+    // =========================================================
+    // TRACKLIST / QUEUE RENDERING
+    // =========================================================
+    function renderTracklist() {
+      tracklistContainer.innerHTML = '';
+
+      if (playbackMode === 'chapters' && currentVideoId === MOOD_LIFTER_ID) {
+        tracklistHeader.textContent = 'Tape Chapters — Mood Lifter Playlist (15)';
+        clearQueueBtn.classList.add('hidden');
+        toggleTracklistBtn.textContent = `Tracklist (${MOOD_LIFTER_CHAPTERS.length})`;
+
+        MOOD_LIFTER_CHAPTERS.forEach((ch, idx) => {
+          const isActive = idx === currentChapterIndex;
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <button type="button" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left transition-colors ${
+              isActive ? 'bg-[#E2542D]/25 text-[#F0B342] font-semibold' : 'text-gray-300 hover:bg-white/5'
+            }">
+              <span class="truncate">${String(idx + 1).padStart(2, '0')}. ${ch.title}</span>
+              <span class="font-mono text-[11px] opacity-75 ml-2">${formatTime(ch.time)}</span>
+            </button>
+          `;
+          li.querySelector('button').addEventListener('click', () => {
+            jumpToChapter(idx);
+          });
+          tracklistContainer.appendChild(li);
+        });
+        return;
+      }
+
+      if (playbackMode === 'queue' && customQueue.length > 0) {
+        tracklistHeader.textContent = `Custom Tape Queue (${customQueue.length})`;
+        clearQueueBtn.classList.remove('hidden');
+        toggleTracklistBtn.textContent = `Queue (${customQueue.length})`;
+
+        customQueue.forEach((item, idx) => {
+          const isActive = idx === customQueueIndex;
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <button type="button" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left transition-colors ${
+              isActive ? 'bg-[#178B8B]/30 text-[#7ef29d] font-semibold' : 'text-gray-300 hover:bg-white/5'
+            }">
+              <span class="truncate">${String(idx + 1).padStart(2, '0')}. ${String(item.title).replace(/[<>&"']/g, (c) => '&#' + c.charCodeAt(0) + ';')}</span>
+              <span class="font-mono text-[10px] opacity-60 ml-2">${item.id}</span>
+            </button>
+          `;
+          li.querySelector('button').addEventListener('click', () => {
+            playCustomQueueItem(idx);
+          });
+          tracklistContainer.appendChild(li);
+        });
+        return;
+      }
+
+      tracklistHeader.textContent = playbackMode === 'playlist' ? 'YouTube Playlist Active' : 'Single Track Mode';
+      clearQueueBtn.classList.add('hidden');
+      toggleTracklistBtn.textContent = 'Tracklist / Queue';
+      const emptyLi = document.createElement('li');
+      emptyLi.className = 'text-gray-400 px-2 py-2';
+      emptyLi.textContent =
+        playbackMode === 'playlist'
+          ? 'Use Prev / Next buttons to skip through your YouTube playlist.'
+          : 'Paste any YouTube URL and click "+ Add to Queue" to build a multi-song cassette tape.';
+      tracklistContainer.appendChild(emptyLi);
+    }
+
+    function jumpToChapter(idx) {
+      if (!isPlayerReady || !player) return;
+      const clamped = Math.max(0, Math.min(MOOD_LIFTER_CHAPTERS.length - 1, idx));
+      currentChapterIndex = clamped;
+      triggerFastSpin();
+      player.seekTo(MOOD_LIFTER_CHAPTERS[clamped].time, true);
+      player.playVideo();
+      updateLCDMetadata();
+      renderTracklist();
+    }
+
+    // =========================================================
+    // TRANSPORT BUTTON EVENTS
+    // =========================================================
+    playPauseBtn.addEventListener('click', () => {
+      if (!isPlayerReady || !player) return;
+      const state = player.getPlayerState();
+      if (state === YT.PlayerState.PLAYING) {
+        player.pauseVideo();
+      } else {
+        player.playVideo();
+      }
+    });
+
+    stopBtn.addEventListener('click', () => {
+      if (!isPlayerReady || !player) return;
+      player.stopVideo();
+      setReelsSpinning(false);
+      setPlayPauseUI(false);
+      setStatus('STOPPED', 'bg-gray-400', 'text-gray-300');
+      progressSlider.value = 0;
+      currentTimeText.textContent = '0:00';
+      updateTapeSpools(0);
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (!isPlayerReady || !player) return;
+
+      if (playbackMode === 'chapters' && currentVideoId === MOOD_LIFTER_ID) {
+        const curTime = player.getCurrentTime() || 0;
+        const chStart = MOOD_LIFTER_CHAPTERS[currentChapterIndex].time;
+        // If more than 5s into chapter, restart chapter; else go to previous chapter
+        if (curTime - chStart > 5 && currentChapterIndex >= 0) {
+          jumpToChapter(currentChapterIndex);
+        } else {
+          const prevIdx = currentChapterIndex > 0 ? currentChapterIndex - 1 : MOOD_LIFTER_CHAPTERS.length - 1;
+          jumpToChapter(prevIdx);
+        }
+        return;
+      }
+
+      if (playbackMode === 'playlist') {
+        triggerFastSpin();
+        player.previousVideo();
+        return;
+      }
+
+      if (playbackMode === 'queue' && customQueue.length > 1) {
+        const prevIdx = customQueueIndex > 0 ? customQueueIndex - 1 : customQueue.length - 1;
+        playCustomQueueItem(prevIdx);
+        return;
+      }
+
+      // Single video fallback: seek backward 30 seconds
+      triggerFastSpin();
+      const cur = player.getCurrentTime() || 0;
+      player.seekTo(Math.max(0, cur - 30), true);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (!isPlayerReady || !player) return;
+
+      if (playbackMode === 'chapters' && currentVideoId === MOOD_LIFTER_ID) {
+        const nextIdx = (currentChapterIndex + 1) % MOOD_LIFTER_CHAPTERS.length;
+        jumpToChapter(nextIdx);
+        return;
+      }
+
+      if (playbackMode === 'playlist') {
+        triggerFastSpin();
+        player.nextVideo();
+        return;
+      }
+
+      if (playbackMode === 'queue' && customQueue.length > 1) {
+        const nextIdx = (customQueueIndex + 1) % customQueue.length;
+        playCustomQueueItem(nextIdx);
+        return;
+      }
+
+      // Single video fallback: seek forward 30 seconds
+      triggerFastSpin();
+      const cur = player.getCurrentTime() || 0;
+      const dur = player.getDuration() || cur + 30;
+      player.seekTo(Math.min(dur, cur + 30), true);
+    });
+
+    // Progress Bar Seek
+    progressSlider.addEventListener('input', () => {
+      isSeeking = true;
+      currentTimeText.textContent = formatTime(Number(progressSlider.value));
+    });
+
+    progressSlider.addEventListener('change', () => {
+      if (isPlayerReady && player) {
+        player.seekTo(Number(progressSlider.value), true);
+      }
+      isSeeking = false;
+    });
+
+    // Volume & Mute Controls
+    volumeSlider.addEventListener('input', () => {
+      const vol = Number(volumeSlider.value);
+      if (isPlayerReady && player) {
+        if (player.isMuted() && vol > 0) {
+          player.unMute();
+          updateMuteUI(false);
+        }
+        player.setVolume(vol);
+      }
+    });
+
+    muteBtn.addEventListener('click', () => {
+      if (!isPlayerReady || !player) return;
+      if (player.isMuted()) {
+        player.unMute();
+        updateMuteUI(false);
+      } else {
+        player.mute();
+        updateMuteUI(true);
+      }
+    });
+
+    function updateMuteUI(isMuted) {
+      volOnIcon.classList.toggle('hidden', isMuted);
+      volOffIcon.classList.toggle('hidden', !isMuted);
+    }
+
+    // =========================================================
+    // FORM, QUEUE, PRESETS & DRAWER EVENTS
+    // =========================================================
+    loadForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const parsed = parseYouTubeInput(urlInput.value);
+      if (!parsed) {
+        showNoticeHTML('Could not recognize that URL or ID. Paste a YouTube, YouTube Music, or youtu.be link.');
+        return;
+      }
+      requestLoad(parsed);
+    });
+
+    addToQueueBtn.addEventListener('click', () => {
+      const parsed = parseYouTubeInput(urlInput.value);
+      if (!parsed || !parsed.videoId) {
+        showNoticeHTML('To add to queue, paste a single YouTube / youtu.be video link or 11-char Video ID.');
+        return;
+      }
+
+      const newItem = {
+        id: parsed.videoId,
+        title: parsed.videoId === MOOD_LIFTER_ID ? 'Mood Lifter Playlist' : `Track ${customQueue.length + 1} (${parsed.videoId})`
+      };
+      customQueue.push(newItem);
+      urlInput.value = '';
+
+      if (playbackMode !== 'queue') {
+        playCustomQueueItem(customQueue.length - 1);
+      } else {
+        renderTracklist();
+        updateLCDMetadata();
+      }
+      tracklistDrawer.classList.remove('hidden');
+    });
+
+    loadMoodLifterBtn.addEventListener('click', () => {
+      urlInput.value = 'https://youtu.be/Rg3YlUwSkUc?si=PqBGJX1jYmzTwny3';
+      requestLoad({ type: 'video', videoId: MOOD_LIFTER_ID });
+    });
+
+    loadSamplePlaylistBtn.addEventListener('click', () => {
+      window.swapTape('Chill Mix', 150, () => {
+        customQueue = SAMPLE_MIX_QUEUE.map((t) => ({ ...t }));
+        playCustomQueueItem(0);
+      });
+      tracklistDrawer.classList.remove('hidden');
+    });
+
+    toggleTracklistBtn.addEventListener('click', () => {
+      tracklistDrawer.classList.toggle('hidden');
+    });
+
+    clearQueueBtn.addEventListener('click', () => {
+      customQueue = [];
+      customQueueIndex = 0;
+      playbackMode = 'single';
+      renderTracklist();
+      updateLCDMetadata();
+    });
+
+    toggleMonitorSizeBtn.addEventListener('click', () => {
+      const isMini = deckMonitorWrap.classList.contains('is-mini');
+      if (isMini) {
+        deckMonitorWrap.classList.remove('is-mini');
+        deckMonitorWrap.classList.add('is-large');
+        toggleMonitorSizeBtn.textContent = 'Minimize Video';
+      } else {
+        deckMonitorWrap.classList.remove('is-large');
+        deckMonitorWrap.classList.add('is-mini');
+        toggleMonitorSizeBtn.textContent = 'Expand Video';
+      }
+    });
+
+    // =========================================================
+    // WALKMAN: buttons, eject, swap cassette, play
+    // =========================================================
+    let swapBusy = false;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const byId = (id) => document.getElementById(id);
+    function deckSync() {
+      byId('deckStatus').textContent = swapBusy ? 'CHANGING TAPE' : statusText.textContent;
+      byId('deckSong').textContent = songTitleText.textContent.trim();
+    }
+    window.swapTape = async function (name, hue, load) {
+      if (!document.body.classList.contains('layout-walkman')) { load(); return; }
+      if (swapBusy) return;
+      swapBusy = true;
+      const tape = byId('wmCassette');
+      const photoInput = byId('photoLabelInput');
+      const ready = isPlayerReady && player;
+      const wasMuted = ready && player.isMuted();
+      // Load inside the tap so iPhone allows playback, but stay silent until the door shuts
+      if (ready) player.mute();
+      document.body.classList.add('swapping', 'door-open');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      load();
+      deckSync();
+      try {
+        await wait(600);
+        tape.classList.add('move', 'out');
+        await wait(700);
+        let saved = "Gaurav's Playlist";
+        try { saved = localStorage.getItem('cassetteLabelTitle') || saved; } catch (e) {}
+        cassetteLabelInput.value = photoInput.value = name || saved;
+        tape.style.setProperty('--hue', hue + 'deg');
+        updateTapeSpools(0);
+        await wait(200);
+        tape.classList.remove('out');
+        await wait(700);
+        document.body.classList.remove('door-open');
+        await wait(600);
+      } finally {
+        document.body.classList.remove('door-open', 'swapping');
+        tape.classList.remove('move', 'out');
+        if (ready) {
+          if (player.getPlayerState() === YT.PlayerState.PLAYING) player.seekTo(0, true);
+          if (!wasMuted) player.unMute();
+          player.playVideo();
+        }
+        triggerFastSpin();
+        swapBusy = false;
+        deckSync();
+      }
+    };
+
+    const wmStage = document.querySelector('.wm-stage');
+    document.querySelectorAll('[data-wm]').forEach((b) => {
+      let since = 0;
+      const press = () => {
+        since = Date.now();
+        b.classList.add('held');
+        wmStage.classList.remove('bump');
+        void wmStage.offsetWidth; // restart the bump
+        wmStage.classList.add('bump');
+      };
+      // keep the key down long enough to be seen, even on a quick tap
+      const release = () => setTimeout(() => b.classList.remove('held'), Math.max(0, 140 - (Date.now() - since)));
+      b.addEventListener('pointerdown', press);
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((e) => b.addEventListener(e, release));
+      b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') press(); });
+      b.addEventListener('keyup', release);
+      b.addEventListener('click', () => {
+        if (swapBusy) return;
+        const a = b.dataset.wm;
+        if (a === 'rw') prevBtn.click();
+        else if (a === 'ff') nextBtn.click();
+        else if (a === 'stop') { document.body.classList.remove('tape-paused'); stopBtn.click(); }
+        else if (isPlayerReady && player) player[a === 'play' ? 'playVideo' : 'pauseVideo']();
+      });
+    });
+    document.querySelectorAll('[data-tape]').forEach((k) => k.addEventListener('click', () => byId(k.dataset.tape).click()));
+    const insertForm = byId('insertForm');
+    const insertUrl = byId('insertUrl');
+    const ownSpine = byId('ownSpine');
+    ownSpine.addEventListener('click', () => {
+      if (swapBusy) return;
+      insertForm.hidden = !insertForm.hidden;
+      ownSpine.setAttribute('aria-expanded', String(!insertForm.hidden));
+      document.body.classList.toggle('door-open', !insertForm.hidden);
+      if (!insertForm.hidden) insertUrl.focus({ preventScroll: true });
+    });
+    insertForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!parseYouTubeInput(insertUrl.value)) { insertUrl.value = ''; insertUrl.placeholder = 'Not a YouTube link'; return; }
+      urlInput.value = insertUrl.value;
+      insertForm.hidden = true;
+      ownSpine.setAttribute('aria-expanded', 'false');
+      loadForm.requestSubmit();
+    });
+    [statusText, songTitleText].forEach((el) => new MutationObserver(deckSync).observe(el, { childList: true, characterData: true, subtree: true }));
+    deckSync();
+
+    // =========================================================
+    // iOS HOME SCREEN HELPER PILL & MODAL
+    // =========================================================
+    (function initIosInstallHelper() {
+      const iosInstallBar = document.getElementById('iosInstallBar');
+      const iosInstallModal = document.getElementById('iosInstallModal');
+      const openIosModalBtn = document.getElementById('openIosModalBtn');
+      const dismissIosBarBtn = document.getElementById('dismissIosBarBtn');
+      const closeIosModalBtn = document.getElementById('closeIosModalBtn');
+      const gotItIosModalBtn = document.getElementById('gotItIosModalBtn');
+
+      const isStandalone =
+        window.navigator.standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches;
+
+      let wasDismissed = false;
+      try {
+        wasDismissed = localStorage.getItem('iosInstallBannerDismissed') === '1';
+      } catch (e) {}
+
+      if (!isStandalone && !wasDismissed && iosInstallBar) {
+        iosInstallBar.classList.remove('hidden');
+      }
+
+      function closeModal() {
+        if (iosInstallModal) iosInstallModal.classList.add('hidden');
+      }
+
+      if (openIosModalBtn && iosInstallModal) {
+        openIosModalBtn.addEventListener('click', () => {
+          iosInstallModal.classList.remove('hidden');
+        });
+      }
+
+      if (dismissIosBarBtn && iosInstallBar) {
+        dismissIosBarBtn.addEventListener('click', () => {
+          iosInstallBar.classList.add('hidden');
+          try {
+            localStorage.setItem('iosInstallBannerDismissed', '1');
+          } catch (e) {}
+        });
+      }
+
+      if (closeIosModalBtn) closeIosModalBtn.addEventListener('click', closeModal);
+      if (gotItIosModalBtn) gotItIosModalBtn.addEventListener('click', closeModal);
+
+      if (iosInstallModal) {
+        iosInstallModal.addEventListener('click', (e) => {
+          if (e.target === iosInstallModal) closeModal();
+        });
+      }
+    })();
+  </script>
+  <script>
+    (function () {
+      const get = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+      const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+      const all = (q) => document.querySelectorAll(q);
+      function setLayout(name) {
+        if (!['walkman', 'photo', 'illustrated'].includes(name)) name = 'walkman';
+        document.body.classList.toggle('layout-photo', name === 'photo');
+        document.body.classList.toggle('layout-walkman', name === 'walkman');
+        document.querySelector(name === 'walkman' ? '#wmCassette' : '.photo-cassette').appendChild(document.querySelector('.photo-label'));
+        all('[data-layout]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.layout === name));
+        put('cassettePlayer', name);
+      }
+      function setBg(c) {
+        if (!/^#[0-9a-f]{6}$/i.test(c)) c = '#ebb142';
+        const n = parseInt(c.slice(1), 16);
+        document.documentElement.style.setProperty('--bg-amber', c);
+        document.body.classList.toggle('bg-dark', 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) < 110);
+        document.querySelector('meta[name="theme-color"]').content = c;
+        document.getElementById('bgPicker').value = c;
+        all('[data-bg]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.bg === c));
+        put('cassetteBg', c);
+      }
+      all('[data-layout]').forEach((b) => b.addEventListener('click', () => setLayout(b.dataset.layout)));
+      all('[data-bg]').forEach((b) => b.addEventListener('click', () => setBg(b.dataset.bg)));
+      document.getElementById('bgPicker').addEventListener('input', (e) => setBg(e.target.value));
+
+      const main = document.getElementById('cassetteLabelInput');
+      const photo = document.getElementById('photoLabelInput');
+      photo.value = main.value;
+      main.addEventListener('input', () => { photo.value = main.value; });
+      photo.addEventListener('input', () => { main.value = photo.value; main.dispatchEvent(new Event('input')); });
+
+      const song = document.getElementById('cassetteSongText');
+      const photoSong = document.getElementById('photoSong');
+      const sync = () => { photoSong.textContent = song.textContent.trim(); };
+      new MutationObserver(sync).observe(song, { childList: true, characterData: true, subtree: true });
+      sync();
+
+      setLayout(get('cassettePlayer', 'walkman'));
+      setBg(get('cassetteBg', '#ebb142'));
+    })();
+  </script>
+</body>
+</html>
