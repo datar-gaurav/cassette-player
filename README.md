@@ -3,7 +3,7 @@
 A retro cassette player for the web that plays YouTube music, for the nostalgia
 of pressing Play on a tape deck.
 
-Live: https://www.gauravdatar.com/cassette/
+Live: https://www.gauravdatar.com/lab/cassette/
 
 ## Run it
 It is a static page with no build step:
